@@ -1,0 +1,3 @@
+import Link from "next/link";
+
+export default function NotFound() { return <main className="grid min-h-screen place-items-center bg-[#0d0d0d] px-6 text-center"><div><p className="text-[10px] font-semibold uppercase tracking-[.2em] text-[#ff6a32]">404</p><h1 className="mt-3 text-3xl font-medium tracking-[-.05em]">Cette page n’existe pas.</h1><p className="mt-3 text-xs text-[#777]">Le lien est peut-être ancien ou réservé à un autre workspace.</p><Link href="/" className="mt-6 inline-flex rounded-lg bg-[#ff5b1f] px-4 py-3 text-xs font-semibold text-[#210d06]">Retour à l’accueil</Link></div></main>; }

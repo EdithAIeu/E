@@ -1,0 +1,9 @@
+"use client";
+
+import Image from "next/image";
+import Link from "next/link";
+import { useState } from "react";
+
+import { sendPasswordReset } from "@/lib/supabase/client";
+
+export default function ForgotPasswordPage() { const [email, setEmail] = useState(""); const [message, setMessage] = useState<string | null>(null); const [error, setError] = useState<string | null>(null); async function submit(event: React.FormEvent) { event.preventDefault(); setError(null); const result = await sendPasswordReset(email); if (result.error) setError(result.error.message); else setMessage("Si ce compte existe, un email de réinitialisation vient d’être envoyé."); } return <main className="grid min-h-screen place-items-center bg-[#0d0d0d] px-6"><div className="w-full max-w-[410px]"><div className="mb-8 flex items-center justify-center gap-3"><Image src="/edithai-logo.png" alt="EdithAI" width={40} height={40} className="h-9 w-9 object-contain" /><span className="text-xl font-semibold">EdithAI</span></div><div className="rounded-xl border border-[#2d2d2d] bg-[#121212] p-7"><h1 className="text-xl font-semibold">Réinitialiser le mot de passe</h1><p className="mt-2 text-xs leading-5 text-[#777]">Nous vous enverrons un lien sécurisé via Supabase Auth.</p><form onSubmit={submit} className="mt-6 space-y-4"><input required type="email" value={email} onChange={(event) => setEmail(event.target.value)} placeholder="vous@entreprise.eu" className="w-full rounded-lg border border-[#343434] bg-[#0d0d0d] px-3 py-3 text-xs outline-none focus:border-[#ff5b1f]" /><button className="w-full rounded-lg bg-[#ff5b1f] py-3 text-xs font-semibold text-[#210d06]">Envoyer le lien</button></form>{error && <p className="mt-4 text-xs text-[#ed9a84]">{error}</p>}{message && <p className="mt-4 text-xs text-[#65c78d]">{message}</p>}<Link href="/connexion" className="mt-5 block text-center text-xs text-[#ff8b5a]">Retour à la connexion</Link></div></div></main>; }

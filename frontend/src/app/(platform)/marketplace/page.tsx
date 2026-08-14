@@ -1,0 +1,8 @@
+import Link from "next/link";
+
+import { Icon } from "@/components/icons";
+import { PageFrame, SectionHeading } from "@/components/ui";
+
+const agents = [["Ops & conformité", "Procédures, contrôles et réponses citées.", "Compliance"], ["Assistant RH", "Onboarding, politique interne et FAQ confidentielle.", "People"], ["Analyste recherche", "Structurer une recherche à partir de sources publiques.", "Research"], ["Synthèse exécutive", "Transformer un corpus en points de décision.", "Strategy"]] as const;
+
+export default function MarketplacePage() { return <PageFrame><SectionHeading eyebrow="Catalogue" title="Marketplace d’agents" description="Des points de départ que vous pouvez adapter à vos documents et à vos règles métier." action={<Link href="/agents" className="rounded-lg bg-[#ff5b1f] px-4 py-2.5 text-[11px] font-semibold text-[#210d06]">Mes agents</Link>} /><div className="grid gap-px border-b border-[#292929] bg-[#292929] sm:grid-cols-2">{agents.map(([name, description, category]) => <article key={name} className="group bg-[#111] p-6 transition hover:bg-[#17120f] lg:p-8"><div className="flex items-center justify-between"><span className="grid h-10 w-10 place-items-center rounded-lg bg-[#1d1714] text-[#ff6a32]"><Icon name="agents" size={18} /></span><span className="text-[9px] uppercase tracking-[.14em] text-[#666]">{category}</span></div><h2 className="mt-7 text-sm font-medium text-[#eee]">{name}</h2><p className="mt-2 max-w-sm text-xs leading-5 text-[#777]">{description}</p><Link href="/agents" className="mt-6 inline-flex items-center gap-2 text-[11px] text-[#ff8b5a]">Configurer <Icon name="arrow" size={13} /></Link></article>)}</div></PageFrame>; }

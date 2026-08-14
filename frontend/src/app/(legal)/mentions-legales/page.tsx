@@ -1,0 +1,11 @@
+import { ContentPage, ContentSection } from "@/components/content-page";
+
+export default function LegalNoticePage() {
+  return <ContentPage eyebrow="Informations légales" title="Mentions légales" intro="Cette page doit permettre d’identifier clairement l’éditeur, l’hébergeur et le responsable de publication avant toute ouverture commerciale.">
+    <ContentSection title="Éditeur du site"><p><strong className="text-[#ddd]">Dénomination :</strong> EdithAI — à compléter avec le nom légal exact.</p><p><strong className="text-[#ddd]">Forme, siège et immatriculation :</strong> forme sociale, adresse complète, numéro SIREN/SIRET ou équivalent, capital social et numéro de TVA intracommunautaire à renseigner par l’éditeur.</p><p><strong className="text-[#ddd]">Publication :</strong> nom du directeur de la publication et email professionnel à publier ici.</p></ContentSection>
+    <ContentSection title="Hébergement et infrastructure"><p>Indiquer l’hébergeur du frontend, du backend, de la base de données, des sauvegardes et de la région de traitement, avec sa raison sociale et son adresse complète. Les prestataires techniques listés dans <a className="text-[#ff8b5a] underline" href="/sous-traitants">Sous-traitants</a> ne remplacent pas l’identification de l’hébergeur légal.</p></ContentSection>
+    <ContentSection title="Contact et sécurité"><p>Publier une adresse de contact pour les demandes générales, une adresse confidentialité pour les droits RGPD et une adresse sécurité pour signaler une vulnérabilité. N’envoyez jamais de mot de passe, clé API, token, numéro de carte ou document confidentiel dans un email de support.</p></ContentSection>
+    <ContentSection title="Propriété intellectuelle"><p>Le nom, le logo, l’interface, les textes et les composants EdithAI sont protégés selon les droits applicables. Les documents et contenus importés restent sous la responsabilité de leur détenteur ; l’utilisateur doit disposer des droits nécessaires pour les traiter.</p></ContentSection>
+    <ContentSection title="Mise à jour obligatoire"><p>Les champs marqués « à compléter » ne doivent pas rester tels quels en production. L’éditeur doit vérifier les mentions avec son conseil juridique et les adapter au pays d’établissement, au public ciblé et au modèle de vente.</p></ContentSection>
+  </ContentPage>;
+}

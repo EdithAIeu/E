@@ -1,0 +1,11 @@
+{
+  "name": "EdithAI",
+  "short_name": "EdithAI",
+  "description": "Workspace IA souverain pour vos documents privés.",
+  "lang": "fr",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0d0d0d",
+  "theme_color": "#0d0d0d",
+  "icons": [{ "src": "/edithai-logo.png", "sizes": "512x512", "type": "image/png" }]
+}

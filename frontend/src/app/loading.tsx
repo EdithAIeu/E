@@ -1,0 +1,1 @@
+export default function Loading() { return <main className="grid min-h-screen place-items-center bg-[#0d0d0d] text-xs text-[#777]"><div className="flex items-center gap-2"><span className="h-2 w-2 animate-pulse rounded-full bg-[#ff5b1f]" /> EdithAI prépare votre espace…</div></main>; }

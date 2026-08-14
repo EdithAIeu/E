@@ -1,0 +1,10 @@
+User-agent: *
+Allow: /
+Disallow: /tableau-de-bord
+Disallow: /assistant
+Disallow: /admin
+Disallow: /parametres
+Disallow: /facturation
+Disallow: /api/
+
+Sitemap: https://edithai.eu/sitemap.xml

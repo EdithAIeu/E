@@ -1,0 +1,46 @@
+"use client";
+
+import Link from "next/link";
+import { useParams } from "next/navigation";
+import { useEffect, useState } from "react";
+
+import { Icon } from "@/components/icons";
+import { StatusBadge } from "@/components/ui";
+import { getAgent, getConversations, getMessages, sendMessage } from "@/lib/api-client";
+import type { Agent, Message } from "@/types/api";
+
+export default function AgentChatPage() {
+  const params = useParams<{ agentId: string }>();
+  const agentId = params.agentId;
+  const [agent, setAgent] = useState<Agent | null>(null);
+  const [messages, setMessages] = useState<Message[]>([]);
+  const [input, setInput] = useState("");
+  const [loading, setLoading] = useState(false);
+  const [showTrace, setShowTrace] = useState(true);
+  const [notice, setNotice] = useState<string | null>(null);
+
+  useEffect(() => {
+    void getAgent(agentId).then(setAgent);
+    void getConversations(agentId).then(async (conversations) => {
+      const latest = conversations.at(-1);
+      setMessages(latest ? await getMessages(latest.id) : []);
+    });
+  }, [agentId]);
+
+  async function submit(event: React.FormEvent) {
+    event.preventDefault();
+    const content = input.trim();
+    if (!content || loading) return;
+    const user: Message = { id: crypto.randomUUID(), conversation_id: "conversation-demo", role: "user", content, sources_used: [], reasoning_trace: [], created_at: new Date().toISOString() };
+    setMessages((current) => [...current, user]); setInput(""); setLoading(true);
+    try { const answer = await sendMessage(agentId, content); setMessages((current) => [...current, answer]); setNotice(null); } catch (caught) { setNotice(caught instanceof Error ? caught.message : "La réponse de l’agent n’a pas pu être générée."); } finally { setLoading(false); }
+  }
+
+  const lastAssistant = [...messages].reverse().find((message) => message.role === "assistant");
+  return <div className="min-h-[calc(100vh-72px)] bg-[#0d0d0d]">
+    <div className="flex min-h-[77px] items-center justify-between border-b border-[#292929] px-5 lg:px-8"><div className="flex items-center gap-3"><Link href="/agents" className="grid h-8 w-8 place-items-center rounded-[7px] border border-[#303030] text-[#8a8a8a] hover:bg-[#191919]"><Icon name="chevron" size={15} className="rotate-90" /></Link><span className="grid h-9 w-9 place-items-center rounded-[9px] bg-[#21150f] text-[#ff6a32]"><Icon name="shield" size={18} /></span><div><div className="flex items-center gap-2"><h1 className="text-[14px] font-medium text-[#e9e9e6]">{agent?.name ?? "Chargement…"}</h1>{agent && <StatusBadge status={agent.status} />}</div><p className="mt-1 text-[10px] text-[#696969]">{agent?.model_id ?? "Agent générique"} · {agent?.connected_documents.length ?? 0} documents connectés</p></div></div><div className="flex items-center gap-2"><button onClick={() => setNotice("Configuration locale ouverte : modèle llama-4-scout, sources privées autorisées et réponses citées. Les changements persistants nécessitent le backend.")} className="hidden items-center gap-2 rounded-[7px] border border-[#2f2f2f] px-3 py-2 text-[11px] text-[#aaa] hover:bg-[#191919] sm:flex"><Icon name="settings" size={14} /> Configurer</button><button onClick={() => setNotice("Actions disponibles : configurer le modèle, gérer les documents ou archiver l’agent.")} aria-label="Actions de l’agent" className="grid h-8 w-8 place-items-center rounded-[7px] border border-[#2f2f2f] text-[#888] hover:bg-[#191919]"><Icon name="dots" size={16} /></button></div></div>
+    {notice && <div className="border-b border-[#292929] bg-[#10261b] px-5 py-3 text-xs leading-5 text-[#65c78d] lg:px-8">{notice}</div>}
+    <div className="grid min-h-[calc(100vh-149px)] xl:grid-cols-[minmax(0,1fr)_340px]"><section className="flex min-h-[calc(100vh-149px)] flex-col border-b border-[#292929] xl:border-b-0 xl:border-r"><div className="flex-1 space-y-6 overflow-y-auto p-5 lg:p-8">{messages.map((message) => <div key={message.id} className={`flex gap-3 ${message.role === "user" ? "justify-end" : "justify-start"}`}><div className={`flex max-w-[750px] gap-3 ${message.role === "user" ? "flex-row-reverse" : ""}`}><span className={`grid h-8 w-8 shrink-0 place-items-center rounded-[8px] ${message.role === "user" ? "bg-[#e7a45b] text-[#24140a]" : "bg-[#21150f] text-[#ff6a32]"}`}><Icon name={message.role === "user" ? "user" : "spark"} size={15} /></span><div className={`rounded-[10px] border px-4 py-3 ${message.role === "user" ? "border-[#473323] bg-[#241810]" : "border-[#292929] bg-[#121212]"}`}><p className="whitespace-pre-wrap text-[13px] leading-6 text-[#d9d9d6]">{message.content}</p>{message.role === "assistant" && message.sources_used.length > 0 && <div className="mt-4 border-t border-[#292929] pt-3"><p className="mb-2 text-[10px] font-semibold uppercase tracking-[.12em] text-[#6c6c6c]">Sources utilisées</p><div className="space-y-2">{message.sources_used.map((source) => <div key={source.chunk_id} className="rounded-[7px] border border-[#2d2d2d] bg-[#0e0e0e] p-2.5"><div className="flex items-center gap-2 text-[10px] text-[#adadad]"><Icon name="file" size={13} className="text-[#ff6a32]" /> {source.document_id}.txt <span className="text-[#5e5e5e]">/ chunk {source.chunk_id.slice(-5)}</span></div><p className="mt-1.5 text-[10px] leading-4 text-[#777]">{source.excerpt}</p></div>)}</div></div>}</div></div></div>)}{loading && <div className="flex gap-3"><span className="grid h-8 w-8 place-items-center rounded-[8px] bg-[#21150f] text-[#ff6a32]"><Icon name="spark" size={15} /></span><div className="rounded-[10px] border border-[#292929] bg-[#121212] px-4 py-3"><div className="flex gap-1"><span className="h-1.5 w-1.5 animate-pulse rounded-full bg-[#ff6a32]" /><span className="h-1.5 w-1.5 animate-pulse rounded-full bg-[#ff6a32] [animation-delay:150ms]" /><span className="h-1.5 w-1.5 animate-pulse rounded-full bg-[#ff6a32] [animation-delay:300ms]" /></div></div></div>}</div><form onSubmit={submit} className="border-t border-[#292929] p-4 lg:p-5"><div className="mx-auto flex max-w-[820px] items-end gap-2 rounded-[10px] border border-[#373737] bg-[#131313] p-2 transition focus-within:border-[#ff5b1f]"><textarea value={input} onChange={(event) => setInput(event.target.value)} onKeyDown={(event) => { if (event.key === "Enter" && !event.shiftKey) { event.preventDefault(); void submit(event); } }} rows={1} placeholder="Posez une question à votre agent…" className="max-h-28 min-h-[36px] flex-1 resize-none bg-transparent px-2 py-2 text-[12px] text-[#ddd] outline-none placeholder:text-[#5d5d5d]" /><button aria-label="Envoyer" disabled={!input.trim() || loading} className="grid h-9 w-9 place-items-center rounded-[7px] bg-[#ff5b1f] text-[#1b0b05] transition hover:bg-[#ff6e39] disabled:cursor-not-allowed disabled:opacity-30"><Icon name="send" size={15} /></button></div><p className="mt-2 text-center text-[10px] text-[#505050]">Les réponses sont générées à partir des documents autorisés de cet agent.</p></form></section>
+      <aside className="bg-[#101010]"><div className="flex items-center justify-between border-b border-[#292929] px-5 py-5"><div><p className="text-[12px] font-medium text-[#d8d8d5]">Trace du raisonnement</p><p className="mt-1 text-[10px] text-[#6b6b6b]">Dernière réponse</p></div><button onClick={() => setShowTrace((value) => !value)} aria-label="Afficher la trace" className="grid h-7 w-7 place-items-center rounded-[6px] border border-[#303030] text-[#888]"><Icon name="chevron" size={14} className={showTrace ? "" : "rotate-180"} /></button></div>{showTrace && <div className="p-5">{lastAssistant?.reasoning_trace.length ? <div className="space-y-0">{lastAssistant.reasoning_trace.map((step, index) => <div key={step.step} className="relative flex gap-3 pb-6"><div className={`relative z-10 grid h-7 w-7 shrink-0 place-items-center rounded-[7px] border ${index === lastAssistant.reasoning_trace.length - 1 ? "border-[#2b6d49] bg-[#10261b] text-[#62c98e]" : "border-[#3a2b24] bg-[#21150f] text-[#ff6a32]"}`}><span className="text-[10px] font-semibold">{index + 1}</span></div>{index < lastAssistant.reasoning_trace.length - 1 && <span className="absolute left-[13px] top-7 h-[calc(100%-17px)] w-px bg-[#303030]" />}<div><p className="text-[11px] font-medium capitalize text-[#d2d2cf]">{step.step.replace("_", " ")}</p><p className="mt-1 text-[10px] leading-4 text-[#6e6e6e]">{step.detail}</p></div></div>)}</div> : <div className="rounded-[8px] border border-dashed border-[#333] p-4 text-center text-[11px] leading-5 text-[#666]">Envoyez une question pour inspecter chaque étape du pipeline RAG.</div>}<div className="mt-2 border-t border-[#292929] pt-5"><p className="mb-3 text-[10px] font-semibold uppercase tracking-[.14em] text-[#686868]">Documents connectés</p>{(agent?.connected_documents ?? []).length ? agent?.connected_documents.map((documentId) => <div key={documentId} className="mb-2 flex items-center gap-2 rounded-[7px] border border-[#292929] bg-[#131313] px-3 py-2.5 text-[10px] text-[#aaa]"><Icon name="file" size={13} className="text-[#727272]" /> {documentId}.txt</div>) : <p className="text-[10px] text-[#626262]">Aucun document connecté.</p>}</div></div>}</aside></div>
+  </div>;
+}

@@ -1,0 +1,3 @@
+"use client";
+
+export default function ErrorPage({ reset }: { error: Error & { digest?: string }; reset: () => void }) { return <main className="grid min-h-screen place-items-center bg-[#0d0d0d] px-6 text-center"><div><p className="text-[10px] font-semibold uppercase tracking-[.2em] text-[#ed7759]">Erreur de workspace</p><h1 className="mt-3 text-2xl font-medium">La page n’a pas pu se charger.</h1><p className="mt-3 max-w-sm text-xs leading-5 text-[#777]">Aucun document ou secret n’est affiché dans cette erreur. Réessayez ou vérifiez le statut du backend.</p><button onClick={() => reset()} className="mt-6 rounded-lg bg-[#ff5b1f] px-4 py-3 text-xs font-semibold text-[#210d06]">Réessayer</button></div></main>; }

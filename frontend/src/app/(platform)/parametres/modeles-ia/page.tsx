@@ -1,0 +1,11 @@
+"use client";
+
+import { useState } from "react";
+
+import { SettingsCard, SettingsFrame } from "@/components/settings-nav";
+
+export default function ModelsSettingsPage() {
+  const [provider, setProvider] = useState("local");
+  const [message, setMessage] = useState<string | null>(null);
+  return <SettingsFrame title="Modèles IA" description="Choisissez où votre contexte est traité et rendez ce choix visible à toute l’équipe."><SettingsCard title="Provider principal" description="Ollama local est le choix souverain recommandé."><div className="space-y-3"><label className={`flex items-center gap-3 rounded-lg border p-4 ${provider === "local" ? "border-[#6e351d] bg-[#1d130e]" : "border-[#292929] bg-[#151515]"}`}><input type="radio" checked={provider === "local"} onChange={() => setProvider("local")} name="provider" className="accent-[#ff5b1f]" /><span><span className="block text-xs text-[#eee]">Ollama local</span><span className="mt-1 block text-[10px] text-[#777]">Le contexte reste dans votre infrastructure.</span></span></label><label className={`flex items-center gap-3 rounded-lg border p-4 ${provider === "remote" ? "border-[#6e351d] bg-[#1d130e]" : "border-[#292929] bg-[#151515]"}`}><input type="radio" checked={provider === "remote"} onChange={() => setProvider("remote")} name="provider" className="accent-[#ff5b1f]" /><span><span className="block text-xs text-[#eee]">Provider distant</span><span className="mt-1 block text-[10px] text-[#777]">Disponible uniquement avec activation explicite et contrat documenté.</span></span></label></div><button onClick={() => setMessage(`Choix enregistré : ${provider === "local" ? "Ollama local" : "provider distant"}.`)} className="mt-4 rounded-lg bg-[#ff5b1f] px-4 py-2.5 text-xs font-semibold text-[#210d06]">Enregistrer le choix</button>{message && <p className="mt-3 rounded-lg border border-[#24563c] bg-[#10261b] px-3 py-3 text-xs text-[#65c78d]">{message}</p>}</SettingsCard><SettingsCard title="Modèle par défaut"><div className="flex items-center justify-between rounded-lg border border-[#343434] bg-[#151515] px-3 py-3 text-xs"><span className="text-[#aaa]">Modèle</span><span className="text-[#eee]">llama-4-scout</span></div></SettingsCard></SettingsFrame>;
+}
