@@ -108,12 +108,7 @@ async def create_checkout(payload: CheckoutCreate, context: TenantContext = Depe
     if payload.purchase_type not in {"subscription", "payment"}:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Type de paiement invalide")
     if not settings.stripe_secret_key:
-        return CheckoutSessionOut(
-            checkout_url=f"{settings.app_url}/facturation?checkout=demo&product={payload.product_code}",
-            session_id="demo_checkout",
-            provider="demo",
-            mode=payload.purchase_type,
-        )
+        raise HTTPException(status_code=status.HTTP_503_SERVICE_UNAVAILABLE, detail="Paiement Stripe non configuré : renseignez la clé serveur et les Price IDs avant d’ouvrir Checkout")
     try:
         import stripe
 
