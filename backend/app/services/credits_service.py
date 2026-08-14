@@ -87,8 +87,8 @@ EXTRA_PLAN = BillingPlan(
     trial_days=0,
     monthly_credits=300,
     multiplier="3× Normal",
-    description="Plus de puissance pour les équipes qui travaillent chaque jour avec l'IA.",
-    features=("300 crédits par mois", "Tout Premium", "Modèles avancés", "Priorité de traitement"),
+    description="Le palier d’upgrade pour les équipes qui utilisent EdithAI chaque jour.",
+    features=("300 crédits par mois", "Tout Premium", "Modèles avancés", "File de traitement prioritaire"),
 )
 
 MAX_PLAN = BillingPlan(

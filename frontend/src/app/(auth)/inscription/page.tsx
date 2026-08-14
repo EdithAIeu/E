@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 
 import { signInWithOAuth, signUpWithPassword } from "@/lib/supabase/client";
@@ -16,6 +16,12 @@ export default function SignupPage() {
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [loading, setLoading] = useState<"google" | "apple" | "password" | null>(null);
+  const [selectedPlan, setSelectedPlan] = useState<"premium" | "extra" | "max">("premium");
+
+  useEffect(() => {
+    const plan = new URLSearchParams(window.location.search).get("plan");
+    if (plan === "premium" || plan === "extra" || plan === "max") setSelectedPlan(plan);
+  }, []);
 
   async function submit(event: React.FormEvent) {
     event.preventDefault();
@@ -29,7 +35,7 @@ export default function SignupPage() {
     const result = await signUpWithPassword(email, password, username);
     if (result.error) setError(result.error.message);
     else if (result.needsEmailConfirmation) setNotice("Vérifiez votre boîte email pour confirmer le compte.");
-    else router.push("/tableau-de-bord");
+    else router.push(`/facturation?plan=${selectedPlan}`);
     setLoading(null);
   }
 
@@ -48,7 +54,7 @@ export default function SignupPage() {
         <div className="mb-8 flex items-center justify-center gap-3"><Image src="/edithai-logo.png" alt="EdithAI" width={44} height={44} className="h-10 w-10 object-contain" priority /><span className="text-xl font-semibold tracking-[-.04em]">EdithAI</span></div>
         <div className="rounded-[14px] border border-[#2d2d2d] bg-[#121212] p-7 shadow-2xl">
           <h1 className="text-xl font-semibold">Créer votre workspace.</h1>
-          <p className="mt-2 text-[13px] text-[#777]">Un mois gratuit, vos données restent dans votre périmètre.</p>
+          <p className="mt-2 text-[13px] text-[#777]">{selectedPlan === "premium" ? "Un mois gratuit, vos données restent dans votre périmètre." : `Vous avez choisi EdithAI ${selectedPlan === "extra" ? "Extra" : "MAX"}. Le paiement sera présenté après la création du compte.`}</p>
           <div className="mt-6 grid grid-cols-2 gap-2">
             <button onClick={() => void oauth("google")} disabled={loading !== null} className="flex items-center justify-center gap-2 rounded-lg border border-[#353535] bg-[#171717] py-3 text-[11px] font-medium text-[#ddd] transition hover:bg-[#202020] disabled:opacity-50"><span className="text-[15px] font-bold text-[#4285f4]">G</span>Google</button>
             <button onClick={() => void oauth("apple")} disabled={loading !== null} className="flex items-center justify-center gap-2 rounded-lg border border-[#353535] bg-[#171717] py-3 text-[11px] font-medium text-[#ddd] transition hover:bg-[#202020] disabled:opacity-50"><span className="text-[16px] text-white">●</span>Apple</button>

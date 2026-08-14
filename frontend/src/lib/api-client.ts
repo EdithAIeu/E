@@ -83,7 +83,7 @@ const demoAgents: Agent[] = [
 
 const demoPlans: Plan[] = [
   { code: "premium", name: "EdithAI Premium", price_cents: 1899, currency: "EUR", trial_days: 30, monthly_credits: 200, multiplier: "2× Normal", description: "Le workspace complet pour démarrer avec vos agents privés.", features: ["200 crédits par mois", "Vault souverain", "Agents RAG illimités", "Trace des sources"] },
-  { code: "extra", name: "EdithAI Extra", price_cents: 3499, currency: "EUR", trial_days: 0, monthly_credits: 300, multiplier: "3× Normal", description: "Plus de puissance pour les équipes qui travaillent chaque jour avec l’IA.", features: ["300 crédits par mois", "Tout Premium", "Modèles avancés", "Priorité de traitement"] },
+  { code: "extra", name: "EdithAI Extra", price_cents: 3499, currency: "EUR", trial_days: 0, monthly_credits: 300, multiplier: "3× Normal", description: "Le palier d’upgrade pour les équipes qui utilisent EdithAI chaque jour.", features: ["300 crédits par mois", "Tout Premium", "Modèles avancés", "File de traitement prioritaire"] },
   { code: "max", name: "EdithAI MAX", price_cents: 7999, currency: "EUR", trial_days: 0, monthly_credits: 2000, multiplier: "10× Premium", description: "Le maximum de capacité pour industrialiser vos agents souverains.", features: ["2 000 crédits par mois", "Tout Extra", "Contexte étendu", "Support prioritaire"] },
 ];
 
